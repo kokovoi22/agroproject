@@ -288,7 +288,11 @@ async function renderGroup(code) {
       bar("Исходный", names.map((x) => g.base.ration[x] || 0), COLOR_BASE),
       bar("Оптимальный", names.map((x) => optR[x] || 0), COLOR_OPT),
     ] },
-    options: { indexAxis: "y", scales: { y: { grid: { display: false } } } },
+    options: {
+      indexAxis: "y",
+      interaction: { mode: "index", axis: "y", intersect: false },
+      scales: { y: { grid: { display: false } } },
+    },
   });
 
   const cows = await api("/api/cows?group=" + code);

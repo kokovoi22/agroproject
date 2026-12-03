@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>КормРасчёт</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="layout">
+
+  <aside class="sidebar">
+    <div class="logo">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 21V9"/><path d="M12 13c-3 0-5-2-5-5 3 0 5 2 5 5z"/><path d="M12 10c0-3 2-5 5-5 0 3-2 5-5 5z"/><path d="M12 17c-2.5 0-4.5-1.5-4.5-4 2.5 0 4.5 1.5 4.5 4z"/><path d="M12 15c0-2.5 2-4 4.5-4 0 2.5-2 4-4.5 4z"/></svg>
+      <span>КормРасчёт</span>
+    </div>
+    <nav>
+      <a href="#dashboard" data-page="dashboard">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+        Сводка</a>
+      <a href="#data" data-page="data">
+        <svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M4 10h16M10 4v16"/></svg>
+        Стадо</a>
+      <a href="#feeds" data-page="feeds">
+        <svg viewBox="0 0 24 24"><path d="M5 20h14"/><path d="M7 20V10l5-6 5 6v10"/><path d="M10 20v-5h4v5"/></svg>
+        Корма и нормы</a>
+      <a href="#history" data-page="history">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        История</a>
+    </nav>
+    <div class="sidebar-foot" id="sideInfo"></div>
+  </aside>
+
+  <main>
+    <div id="toast" class="toast hidden"></div>
+
+    <section id="page-dashboard" class="page">
+      <header class="page-head">
+        <div>
+          <h1>Сводка</h1>
+          <div class="meta" id="calcInfo"></div>
+        </div>
+        <button class="btn primary calc-btn">Пересчитать</button>
+      </header>
+
+      <div id="dashEmpty" class="empty-state hidden">
+        <p id="dashEmptyText">Расчёт ещё не выполнялся.</p>
+        <button class="btn primary calc-btn" id="dashCalcBtn">Рассчитать рационы</button>
+      </div>
+
+      <div id="dashBody">
+        <div id="alerts" class="alerts"></div>
+        <div class="kpis" id="kpis"></div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>Группы продуктивности</h2><span class="hint">строка открывает подробности</span></div>
+          <table class="table clickable" id="groupTable"></table>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head"><h2>Затраты на корма по группам</h2><span class="hint">руб. в сутки</span></div>
+            <div class="chart-box"><canvas id="chartCost"></canvas></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>Корма на 1 кг молока</h2><span class="hint">руб.</span></div>
+            <div class="chart-box"><canvas id="chartPerKg"></canvas></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>Средний удой по месяцам</h2><span class="hint">кг/сут.</span></div>
+            <div class="chart-box" id="milkBox"><canvas id="chartMilk"></canvas></div>
+            <div class="empty hidden" id="milkEmpty">В файле стада нет столбца <code>date</code>, поэтому динамики по месяцам нет.</div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>Затраты стада по расчётам</h2><span class="hint">руб. в сутки</span></div>
+            <div class="chart-box"><canvas id="chartHistory"></canvas></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="page-group" class="page hidden">
+      <header class="page-head">
+        <div>
+          <div class="crumbs"><a href="#dashboard">Сводка</a> / <span id="groupCrumb"></span></div>
+          <h1 id="groupTitle"></h1>
+          <div class="meta" id="groupSub"></div>
+        </div>
+      </header>
+      <div id="groupAlerts" class="alerts"></div>
+      <div class="kpis" id="groupKpis"></div>
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head"><h2>Рацион на голову в сутки</h2></div>
+          <table class="table" id="rationTable"></table>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Питательность</h2></div>
+          <table class="table" id="normTable"></table>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>Состав рациона, кг</h2></div>
+        <div class="chart-box tall"><canvas id="chartRation"></canvas></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>Коровы в группе</h2><span class="hint" id="cowCount"></span></div>
+        <div class="scroll"><table class="table" id="cowTable"></table></div>
+      </div>
+    </section>
+
+    <section id="page-data" class="page hidden">
+      <header class="page-head"><div><h1>Стадо</h1><div class="meta">Загрузка и проверка данных о коровах</div></div></header>
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head"><h2>Загрузить файл</h2></div>
+          <label class="drop" id="drop">
+            <input type="file" id="cowsFile" accept=".csv,text/csv">
+            <span id="cowsFileName">Перетащите CSV сюда или нажмите, чтобы выбрать</span>
+          </label>
+          <button class="btn primary" id="uploadCowsBtn">Загрузить и проверить</button>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Текущее стадо</h2></div>
+          <div id="herdInfo"></div>
+        </div>
+      </div>
+      <div class="panel" id="reportCard" hidden>
+        <div class="panel-head"><h2>Проверка файла</h2></div>
+        <div id="report"></div>
+      </div>
+    </section>
+
+    <section id="page-feeds" class="page hidden">
+      <header class="page-head">
+        <div><h1>Корма и нормы</h1><div class="meta">Изменённые значения подсвечиваются до сохранения</div></div>
+        <div class="actions">
+          <button class="btn primary" id="saveFeedsBtn">Сохранить и пересчитать</button>
+        </div>
+      </header>
+      <div class="panel">
+        <div class="panel-head"><h2>Справочник кормов</h2><span class="hint">на 1 кг корма в натуральном виде</span></div>
+        <div class="scroll"><table class="table edit" id="feedsTable"></table></div>
+        <div class="panel-foot">
+          <span>Загрузить справочник из CSV:</span>
+          <input type="file" id="feedsFile" accept=".csv">
+          <button class="btn small" data-upload="feeds">Загрузить</button>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head"><h2>Нормы на голову в сутки</h2></div>
+          <div class="scroll"><table class="table edit" id="normsTable"></table></div>
+          <div class="panel-foot">
+            <span>Загрузить нормы из CSV:</span>
+            <input type="file" id="normsFile" accept=".csv">
+            <button class="btn small" data-upload="norms">Загрузить</button>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Параметры расчёта</h2></div>
+          <label class="field"><span>Период для затрат, дней</span>
+            <input type="number" id="setDays" min="1" max="366"></label>
+          <label class="field"><span>Порог «красной зоны», руб. кормов на 1 кг молока</span>
+            <input type="number" id="setRed" step="0.5" min="0"></label>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>Исходные рационы фермы</h2><span class="hint">с ними сравнивается расчёт, кг на голову в сутки</span></div>
+        <div class="scroll"><table class="table" id="baseTable"></table></div>
+        <div class="panel-foot">
+          <span>Загрузить исходные рационы из CSV:</span>
+          <input type="file" id="baseFile" accept=".csv">
+          <button class="btn small" data-upload="base">Загрузить</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="page-history" class="page hidden">
+      <header class="page-head">
+        <div><h1>История</h1><div class="meta" id="historyMeta"></div></div>
+        <div class="actions">
+          <a class="btn" href="/api/export">Скачать последний расчёт</a>
+          <button class="btn danger" id="clearDataBtn">Очистить данные</button>
+        </div>
+      </header>
+      <div class="panel"><div class="chart-box"><canvas id="chartHistory2"></canvas></div></div>
+      <div class="panel"><div class="scroll"><table class="table" id="historyTable"></table></div></div>
+    </section>
+  </main>
+</div>
+
+<dialog id="clearDialog" class="dialog">
+  <form method="dialog">
+    <h2>Очистить данные?</h2>
+    <p class="warn-lead">Будет удалено <b>всё</b> ниже. Вернуть это будет нельзя.</p>
+    <ul class="del-list" id="clearList"></ul>
+    <p class="muted">Справочник кормов, нормы и текущее стадо останутся: без них сайт не сможет считать.</p>
+    <label class="confirm-check"><input type="checkbox" id="clearAgree"> Понимаю, что данные удалятся безвозвратно</label>
+    <div class="dialog-actions">
+      <button class="btn" value="cancel">Отмена</button>
+      <button class="btn danger solid" id="clearConfirm" value="ok" disabled>Удалить всё</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>

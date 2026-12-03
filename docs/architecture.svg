@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="840" viewBox="0 0 1400 840" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#444"/>
+    </marker>
+    <style>
+      .zone { fill: #f7f8f5; stroke: #c9cdc3; stroke-width: 2; }
+      .zt { font-size: 22px; font-weight: 700; fill: #1f3b24; }
+      .zs { font-size: 14px; fill: #666; }
+      .box { fill: #fff; stroke: #2f7a3e; stroke-width: 2; }
+      .box2 { fill: #fff; stroke: #257de0; stroke-width: 2; }
+      .box3 { fill: #fff; stroke: #c97a2b; stroke-width: 2; }
+      .note { fill: #fbfaf6; stroke: #c9cdc3; stroke-width: 1.5; stroke-dasharray: 5 4; }
+      .bt { font-size: 17px; font-weight: 700; fill: #191919; }
+      .bs { font-size: 13.5px; fill: #444; }
+      .ln { stroke: #444; stroke-width: 2; fill: none; marker-end: url(#arr); }
+      .lb { font-size: 13px; fill: #333; }
+      .lbg { fill: #fff; }
+    </style>
+  </defs>
+
+  <rect width="1400" height="840" fill="#fff"/>
+  <text x="700" y="40" text-anchor="middle" font-size="26" font-weight="700" fill="#191919">Архитектура веб-системы «КормРасчёт»</text>
+
+  <!-- КЛИЕНТ -->
+  <rect class="zone" x="30" y="70" width="380" height="740" rx="14"/>
+  <text class="zt" x="50" y="105">Клиент (браузер)</text>
+  <text class="zs" x="50" y="127">ПК или телефон зоотехника / руководителя</text>
+
+  <rect class="box" x="55" y="150" width="330" height="70" rx="10"/>
+  <text class="bt" x="75" y="180">Пользователь</text>
+  <text class="bs" x="75" y="203">открывает http://адрес-сервера:8000</text>
+
+  <rect class="box" x="55" y="260" width="330" height="300" rx="10"/>
+  <text class="bt" x="75" y="290">Фронтенд (папка frontend/)</text>
+  <text class="bs" x="75" y="318">index.html — разметка страниц</text>
+  <text class="bs" x="75" y="341">style.css — оформление, мобильная версия</text>
+  <text class="bs" x="75" y="364">app.js — логика интерфейса, страницы:</text>
+  <text class="bs" x="95" y="388">• Сводка: показатели, замечания, графики</text>
+  <text class="bs" x="95" y="411">• Группа: рацион было/стало, нормы,</text>
+  <text class="bs" x="107" y="430">список коров</text>
+  <text class="bs" x="95" y="453">• Стадо: загрузка CSV и отчёт проверки</text>
+  <text class="bs" x="95" y="476">• Корма и нормы: загрузка и правка</text>
+  <text class="bs" x="107" y="495">кормов, норм, исходных рационов</text>
+  <text class="bs" x="95" y="518">• История: расчёты, выгрузка CSV,</text>
+  <text class="bs" x="107" y="537">«Очистить данные»</text>
+
+  <rect class="box" x="55" y="595" width="330" height="70" rx="10"/>
+  <text class="bt" x="75" y="625">Chart.js</text>
+  <text class="bs" x="75" y="648">построение графиков в браузере</text>
+
+  <line class="ln" x1="220" y1="220" x2="220" y2="258"/>
+  <line class="ln" x1="220" y1="560" x2="220" y2="593"/>
+
+  <!-- СЕРВЕР -->
+  <rect class="zone" x="490" y="70" width="460" height="740" rx="14"/>
+  <text class="zt" x="510" y="105">Сервер (Python)</text>
+  <text class="zs" x="510" y="127">uvicorn, порт 8000, один процесс</text>
+
+  <rect class="box2" x="515" y="150" width="410" height="250" rx="10"/>
+  <text class="bt" x="535" y="180">app.py — FastAPI (REST API)</text>
+  <text class="bs" x="535" y="207">GET  /api/state — все данные для экрана</text>
+  <text class="bs" x="535" y="229">POST /api/{cows, feeds, norms, base}/upload</text>
+  <text class="bs" x="577" y="249">— загрузка CSV пользователем</text>
+  <text class="bs" x="535" y="271">PUT  /api/feeds, /api/norms — правка в таблицах</text>
+  <text class="bs" x="535" y="293">POST /api/calculate — запуск расчёта</text>
+  <text class="bs" x="535" y="315">GET  /api/export — выгрузка в CSV</text>
+  <text class="bs" x="535" y="337">DELETE /api/data — очистка данных</text>
+  <text class="bs" x="535" y="359">GET  / — отдаёт файлы фронтенда</text>
+  <text class="bs" x="535" y="381">ошибки → HTTP 400 с понятным текстом</text>
+
+  <rect class="box2" x="515" y="430" width="410" height="160" rx="10"/>
+  <text class="bt" x="535" y="460">data_io.py — данные (Pandas)</text>
+  <text class="bs" x="535" y="487">чтение CSV (UTF-8 / cp1251, «,» или «;»)</text>
+  <text class="bs" x="535" y="509">проверка: столбцы, пропуски, типы,</text>
+  <text class="bs" x="535" y="531">дубликаты, аномальные значения</text>
+  <text class="bs" x="535" y="553">распределение по группам: &lt;33 / 33–34 / ≥34 кг</text>
+  <text class="bs" x="535" y="575">какие файлы ещё не загружены</text>
+
+  <rect class="box2" x="515" y="625" width="410" height="160" rx="10"/>
+  <text class="bt" x="535" y="655">optimizer.py — расчёт (SciPy)</text>
+  <text class="bs" x="535" y="682">линейное программирование (linprog, HiGHS):</text>
+  <text class="bs" x="535" y="704">min стоимость при нормах энергии, протеина,</text>
+  <text class="bs" x="535" y="726">сухого вещества и доли концентратов</text>
+  <text class="bs" x="535" y="748">сравнение было/стало, экономия, замечания</text>
+
+  <line class="ln" x1="720" y1="400" x2="720" y2="428"/>
+  <path class="ln" d="M515,370 H502 V705 H513"/>
+  <line class="ln" x1="880" y1="623" x2="880" y2="592"/>
+
+  <!-- ХРАНИЛИЩЕ -->
+  <rect class="zone" x="1030" y="70" width="340" height="740" rx="14"/>
+  <text class="zt" x="1050" y="105">Хранилище (папка data/)</text>
+  <text class="zs" x="1050" y="127">обычные файлы, без базы данных</text>
+
+  <rect class="box3" x="1055" y="150" width="290" height="200" rx="10"/>
+  <text class="bt" x="1075" y="180">Данные пользователя (CSV)</text>
+  <text class="bs" x="1075" y="207">cows.csv — стадо</text>
+  <text class="bs" x="1075" y="229">feeds.csv — корма и цены</text>
+  <text class="bs" x="1075" y="251">norms.csv — нормы групп</text>
+  <text class="bs" x="1075" y="273">base_rations.csv — исходные</text>
+  <text class="bs" x="1095" y="292">рационы фермы</text>
+  <text class="bs" x="1075" y="318">загружаются через сайт,</text>
+  <text class="bs" x="1075" y="337">формат для Excel («;», запятая)</text>
+
+  <rect class="box3" x="1055" y="380" width="290" height="85" rx="10"/>
+  <text class="bt" x="1075" y="410">history.json</text>
+  <text class="bs" x="1075" y="435">история расчётов (последние 50)</text>
+
+  <rect class="box3" x="1055" y="495" width="290" height="85" rx="10"/>
+  <text class="bt" x="1075" y="525">uploads/</text>
+  <text class="bs" x="1075" y="548">копии загруженных файлов стада</text>
+  <text class="bs" x="1075" y="567">как есть, до проверки (архив)</text>
+
+  <rect class="note" x="1055" y="615" width="290" height="140" rx="10"/>
+  <text class="bs" x="1075" y="643">Папка data/ создаётся сервером</text>
+  <text class="bs" x="1075" y="663">при запуске, сайт стартует пустым.</text>
+  <text class="bs" x="1075" y="693">«Очистить данные» удаляет</text>
+  <text class="bs" x="1075" y="713">history.json и uploads/;</text>
+  <text class="bs" x="1075" y="733">CSV пользователя остаются.</text>
+
+  <!-- связи клиент-сервер -->
+  <line class="ln" x1="385" y1="340" x2="513" y2="240"/>
+  <line class="ln" x1="513" y1="300" x2="385" y2="400"/>
+  <rect class="lbg" x="392" y="258" width="92" height="40"/>
+  <text class="lb" x="396" y="274">запрос fetch</text>
+  <text class="lb" x="396" y="292">(JSON / файл)</text>
+  <rect class="lbg" x="400" y="378" width="88" height="22"/>
+  <text class="lb" x="404" y="394">ответ JSON</text>
+
+  <!-- связи сервер-хранилище: через data_io.py -->
+  <path d="M925,510 H990" stroke="#444" stroke-width="2" fill="none" marker-start="url(#arr)"/>
+  <line x1="990" y1="250" x2="990" y2="537" stroke="#444" stroke-width="2"/>
+  <line class="ln" x1="990" y1="250" x2="1053" y2="250"/>
+  <line class="ln" x1="990" y1="422" x2="1053" y2="422"/>
+  <line class="ln" x1="990" y1="537" x2="1053" y2="537"/>
+  <rect class="lbg" x="938" y="460" width="48" height="40"/>
+  <text class="lb" x="940" y="476">чтение</text>
+  <text class="lb" x="940" y="494">запись</text>
+
+  <!-- поток -->
+  <text x="700" y="832" text-anchor="middle" font-size="15" fill="#333">Поток: загрузка CSV → проверка → группы → нормы и цены → оптимизация (ЛП) → сравнение затрат → сводка</text>
+</svg>
